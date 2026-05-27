@@ -12,6 +12,7 @@ import * as preguntar from "./commands/preguntar.js";
 import * as estado from "./commands/estado.js";
 import * as clockin from "./commands/clockin.js";
 import * as clockout from "./commands/clockout.js";
+import * as voiceClock from "./services/voiceClock.js";
 
 type Command = {
   data: { name: string; toJSON: () => unknown };
@@ -43,10 +44,19 @@ async function registerCommands(): Promise<void> {
 async function main(): Promise<void> {
   await registerCommands();
 
-  const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+  const client = new Client({
+    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates],
+  });
 
-  client.once(Events.ClientReady, (c) => {
+  client.once(Events.ClientReady, async (c) => {
     logger.info({ tag: c.user.tag }, "bot listo");
+    await voiceClock.reconcileOnStartup(c);
+  });
+
+  client.on(Events.VoiceStateUpdate, (oldState, newState) => {
+    voiceClock.handleVoiceStateUpdate(oldState, newState).catch((err) => {
+      logger.error({ err }, "error en handleVoiceStateUpdate");
+    });
   });
 
   client.on(Events.InteractionCreate, async (interaction) => {
