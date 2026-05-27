@@ -55,3 +55,13 @@ export async function clockOut(
   const res = await client.post<unknown>("/clock/out", { discordUserId, displayName });
   return { status: res.status, data: res.data };
 }
+
+export type ClockOutAllSuccess = {
+  clockedOut: { discordUserId: string; displayName: string; localTime: string }[];
+  count: number;
+};
+
+export async function clockOutAll(): Promise<{ status: number; data: unknown }> {
+  const res = await client.post<unknown>("/clock/out-all");
+  return { status: res.status, data: res.data };
+}

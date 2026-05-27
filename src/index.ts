@@ -13,6 +13,7 @@ import * as estado from "./commands/estado.js";
 import * as clockin from "./commands/clockin.js";
 import * as clockout from "./commands/clockout.js";
 import * as voiceClock from "./services/voiceClock.js";
+import * as autoClockout from "./services/autoClockout.js";
 
 type Command = {
   data: { name: string; toJSON: () => unknown };
@@ -51,6 +52,7 @@ async function main(): Promise<void> {
   client.once(Events.ClientReady, async (c) => {
     logger.info({ tag: c.user.tag }, "bot listo");
     await voiceClock.reconcileOnStartup(c);
+    autoClockout.scheduleAutoClockout(c);
   });
 
   client.on(Events.VoiceStateUpdate, (oldState, newState) => {
