@@ -56,7 +56,7 @@ async function runAutoClockout(client: Client): Promise<void> {
 
 export function scheduleAutoClockout(client: Client): void {
   cron.schedule(
-    "12 22 * * *",
+    "0 22 * * *",
     () => {
       runAutoClockout(client).catch((err) => {
         logger.error({ err }, "auto-clockout: error inesperado");
@@ -65,5 +65,5 @@ export function scheduleAutoClockout(client: Client): void {
     { timezone: "America/Los_Angeles" }
   );
 
-  logger.info("auto-clockout programado para las 22:12 America/Los_Angeles");
+  logger.info("auto-clockout programado para las 22:00 America/Los_Angeles");
 }
