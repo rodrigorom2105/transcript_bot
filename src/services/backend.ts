@@ -62,6 +62,6 @@ export type ClockOutAllSuccess = {
 };
 
 export async function clockOutAll(): Promise<{ status: number; data: unknown }> {
-  const res = await client.post<unknown>("/clock/out-all");
+  const res = await client.post<unknown>("/clock/out-all", {});
   return { status: res.status, data: res.data };
 }
