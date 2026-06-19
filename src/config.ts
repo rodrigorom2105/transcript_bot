@@ -7,6 +7,9 @@ const schema = z.object({
   DISCORD_GUILD_ID: z.string().min(1),
   INTERNAL_SECRET: z.string().min(1),
   BACKEND_URL: z.string().url().default("http://localhost:3000"),
+  SALES_ENABLED: z.coerce.boolean().default(true),
+  SALES_CHANNEL_ID: z.string().optional().default(""),
+  SALES_COMMAND_PUBLIC_REPLY: z.coerce.boolean().default(false),
   NODE_ENV: z.enum(["production", "development"]).default("production"),
 });
 

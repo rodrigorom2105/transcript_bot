@@ -3,6 +3,7 @@ import {
   Events,
   GatewayIntentBits,
   ChatInputCommandInteraction,
+  AutocompleteInteraction,
   REST,
   Routes,
 } from "discord.js";
@@ -12,12 +13,14 @@ import * as preguntar from "./commands/preguntar.js";
 import * as estado from "./commands/estado.js";
 import * as clockin from "./commands/clockin.js";
 import * as clockout from "./commands/clockout.js";
+import * as venta from "./commands/venta.js";
 import * as voiceClock from "./services/voiceClock.js";
 import * as autoClockout from "./services/autoClockout.js";
 
 type Command = {
   data: { name: string; toJSON: () => unknown };
   execute: (interaction: ChatInputCommandInteraction) => Promise<void>;
+  autocomplete?: (interaction: AutocompleteInteraction) => Promise<void>;
 };
 
 const commands = new Map<string, Command>([
@@ -25,6 +28,7 @@ const commands = new Map<string, Command>([
   [estado.data.name, estado],
   [clockin.data.name, clockin],
   [clockout.data.name, clockout],
+  [venta.data.name, venta],
 ]);
 
 async function registerCommands(): Promise<void> {
@@ -62,6 +66,14 @@ async function main(): Promise<void> {
   });
 
   client.on(Events.InteractionCreate, async (interaction) => {
+    if (interaction.isAutocomplete()) {
+      const command = commands.get(interaction.commandName);
+      if (command?.autocomplete) {
+        await command.autocomplete(interaction);
+      }
+      return;
+    }
+
     if (!interaction.isChatInputCommand()) return;
 
     const command = commands.get(interaction.commandName);
