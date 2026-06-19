@@ -65,3 +65,58 @@ export async function clockOutAll(): Promise<{ status: number; data: unknown }> 
   const res = await client.post<unknown>("/clock/out-all", {});
   return { status: res.status, data: res.data };
 }
+
+export type BillingPeriod = "once" | "month" | "year";
+
+export type SalesCatalog = {
+  companies: {
+    id: number;
+    code: string;
+    name: string;
+    products: { id: number; code: string; name: string }[];
+  }[];
+  followupCodes: { code: string; label: string }[];
+};
+
+export type CreateSalePayload = {
+  discordInteractionId?: string;
+  discordMessageId?: string | null;
+  discordGuildId?: string | null;
+  discordChannelId?: string | null;
+  agentDiscordUserId: string;
+  agentDisplayName: string;
+  companyCode: string;
+  productCode: string;
+  amount: number;
+  currency: string;
+  billingPeriod: BillingPeriod;
+  signatureInput: string;
+  clientName: string;
+  rawText?: string | null;
+};
+
+export type CreateSaleSuccess = {
+  sale: {
+    id: number;
+    agentDisplayName: string;
+    companyCode: string;
+    productCode: string;
+    clientName: string;
+    amountCents: number;
+    currency: string;
+    billingPeriod: BillingPeriod;
+    signatureStatus: string;
+    signatureDate: string | null;
+    soldAt: string;
+  };
+};
+
+export async function getSalesCatalog(): Promise<{ status: number; data: unknown }> {
+  const res = await client.get<unknown>("/sales/catalog");
+  return { status: res.status, data: res.data };
+}
+
+export async function createSale(payload: CreateSalePayload): Promise<{ status: number; data: unknown }> {
+  const res = await client.post<unknown>("/sales", payload);
+  return { status: res.status, data: res.data };
+}
